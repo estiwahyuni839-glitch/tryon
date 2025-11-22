@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Natakura Studio – Katalog Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #fbf7ff;
+    --primary: #8f6bff;
+    --muted: #6b5e7a;
+    --card: #ffffff;
+  }
+  *{box-sizing:border-box}
+  body { margin:0; font-family:"Poppins",sans-serif; background:var(--bg); color:#222; -webkit-font-smoothing:antialiased; }
+  header{ background:linear-gradient(180deg,rgba(143,107,255,0.08),transparent), url('https://images.unsplash.com/photo-1519682577862-22b62b24e493?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat; height:280px; display:flex; align-items:center; justify-content:center; text-align:center; position:relative; padding:24px; }
+  header::after{ content:""; position:absolute; inset:0; background:rgba(120,80,200,0.20); z-index:0; }
+  header .inner{ position:relative; z-index:1; color:#fff; }
+  header h1{ margin:0;font-size:28px; letter-spacing:0.2px }
+  header p.bio{ margin-top:8px; opacity:.95; font-size:14px }
+  .container{ max-width:1100px; margin:18px auto; padding:0 18px; }
+  .kategori-list{ display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:14px }
+  .kategori{ padding:8px 14px; background:#efe7ff; border-radius:999px; cursor:pointer; font-size:14px }
+  .kategori.active{ background:var(--primary); color:white }
+  .grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .card{ background:var(--card); border-radius:14px; box-shadow:0 8px 18px rgba(0,0,0,0.06); overflow:hidden; transition:transform .25s, box-shadow .25s; }
+  .card:hover{ transform:translateY(-6px); box-shadow:0 18px 32px rgba(0,0,0,0.12); }
+  .card img{ width:100%; height:160px; object-fit:cover; display:block }
+  .content{ padding:12px }
+  .content h3{ margin:0; font-size:15px }
+  .meta{ margin-top:8px; display:flex; align-items:center; justify-content:space-between }
+  .price{ font-weight:700; color:var(--primary) }
+  .btns{ margin-top:10px; display:flex; gap:8px }
+  .btn{ padding:8px 10px; border-radius:10px; text-decoration:none; font-size:13px }
+  .btn.detail{ background:var(--primary); color:#fff }
+  .btn.wa{ background:#25d366; color:#fff }
+  #loader{ text-align:center; padding:18px; color:var(--muted) }
+  footer{ text-align:center; padding:22px 8px; color:#666; font-size:14px }
+  @media (max-width:900px){ .grid{ grid-template-columns:repeat(2,1fr) } header{ height:240px } }
+  @media (max-width:520px){ .grid{ grid-template-columns:1fr } header h1{ font-size:22px } .card img{ height:200px } }
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <h1>Natakura Studio</h1>
+    <p class="bio">Desain undangan digital, katalog interaktif & template aesthetic — mobile friendly.</p>
+  </div>
+</header>
+<div class="container">
+  <div class="kategori-list" id="kategoriList">
+    <div class="kategori active" data-kat="semua">Semua</div>
+    <div class="kategori" data-kat="undangan">Undangan Digital</div>
+    <div class="kategori" data-kat="sertifikat">Sertifikat Digital</div>
+    <div class="kategori" data-kat="cv">Template CV</div>
+    <div class="kategori" data-kat="poster">Poster & Flyer</div>
+  </div>
+  <div class="grid" id="produkGrid"></div>
+  <div id="loader">Memuat produk…</div>
+</div>
+<footer>© <span id="year"></span> Natakura Studio — Katalog Digital • <span id="count"></span> produk</footer>
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+  const PRODUCTS = [
+    {id:'lilac', title:'Undangan Lilac Elegant', kat:'undangan', price:45000, img:'https://images.unsplash.com/photo-1529634806980-c3b5a5c8a3e2?auto=format&fit=crop&w=900&q=60', desc:'Undangan digital lilac, cocok untuk pernikahan & acara intimate. File: HTML + gambar + panduan.'},
+    {id:'serti1', title:'Sertifikat Premium', kat:'sertifikat', price:30000, img:'https://images.unsplash.com/photo-1589571894960-20bbe2828d0a?auto=format&fit=crop&w=900&q=60', desc:'Desain sertifikat profesional siap cetak atau kirim digital.'},
+    {id:'cvpurple', title:'CV Soft Purple', kat:'cv', price:25000, img:'https://images.unsplash.com/photo-1586281380349-632531db7ed4?auto=format&fit=crop&w=900&q=60', desc:'Template CV minimalis untuk fresh graduate dan profesional.'},
+    {id:'wedding2', title:'Undangan Floral Blush', kat:'undangan', price:55000, img:'https://images.unsplash.com/photo-1548943487-a2e4e0a3b97d?auto=format&fit=crop&w=900&q=60', desc:'Undangan bernuansa floral blush, animasi halus, mobile friendly.'},
+    {id:'poster1', title:'Poster Event Modern', kat:'poster', price:20000, img:'https://images.unsplash.com/photo-1522199710521-72d69614c702?auto=format&fit=crop&w=900&q=60', desc:'Poster A3/A4 yang bisa diubah teks & warna dengan mudah.'},
+    {id:'serti2', title:'Sertifikat Academy', kat:'sertifikat', price:35000, img:'https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?auto=format&fit=crop&w=900&q=60', desc:'Sertifikat bergaya modern untuk kursus dan workshop.'},
+    {id:'invitation2', title:'Invitation Minimal', kat:'undangan', price:40000, img:'https://images.unsplash.com/photo-1506863530036-1efeddceb993?auto=format&fit=crop&w=900&q=60', desc:'Desain minimal, fokus pada tipografi dan spacing.'},
+    {id:'cv2', title:'CV Dark Minimal', kat:'cv', price:30000, img:'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=60', desc:'CV tema gelap, modern, siap file .pdf dan .docx.'},
+    {id:'flyer2', title:'Flyer Promo Retail', kat:'poster', price:18000, img:'https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=900&q=60', desc:'Flyer satu halaman, editable, siap cetak.'}
+  ];
+  const grid = document.getElementById('produkGrid');
+  const loader = document.getElementById('loader');
+  const count = document.getElementById('count');
+  count.textContent = PRODUCTS.length;
+  let perPage = 6;
+  let rendered = 0;
+  let currentFilter = 'semua';
+  function formatIDR(num){ return 'Rp '+Number(num).toLocaleString('id-ID'); }
+  function renderBatch(){
+    const filtered = PRODUCTS.filter(p => currentFilter==='semua' ? true : p.kat===currentFilter);
+    if(rendered >= filtered.length){ loader.textContent = 'Semua produk sudah dimuat.'; return; }
+    const slice = filtered.slice(rendered, rendered + perPage);
+    slice.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'card item';
+      card.innerHTML = `
+        <img src="${p.img}" alt="${p.title}">
+        <div class="content">
+          <h3>${p.title}</h3>
+          <div class="meta">
+            <div class="price">${formatIDR(p.price)}</div>
+            <div style="font-size:12px;color:var(--muted)">${p.kat}</div>
+          </div>
+          <div class="btns">
+            <a class="btn detail" href="detail-${p.id}.html">Lihat</a>
+            <a class="btn wa" href="https://wa.me/6281234567890?text=${encodeURIComponent('Halo, saya ingin membeli '+p.title+' (ID: '+p.id+')')}">Pesan via WA</a>
+          </div>
+        </div>`;
+      grid.appendChild(card);
+    });
+    rendered += slice.length;
+    if(rendered >= PRODUCTS.filter(p => currentFilter==='semua'? true: p.kat===currentFilter).length){ loader.textContent = 'Semua produk sudah dimuat.'; }
+  }
+  renderBatch();
+  let loading = false;
+  window.addEventListener('scroll', () => {
+    if(loading) return;
+    if(window.innerHeight + window.scrollY >= document.body.offsetHeight - 300){
+      loading = true;
+      loader.textContent = 'Memuat lebih banyak produk…';
+      setTimeout(()=>{ renderBatch(); loading = false; }, 600);
+    }
+  });
+  document.getElementById('kategoriList').addEventListener('click', (e)=>{
+    const el = e.target.closest('.kategori');
+    if(!el) return;
+    document.querySelectorAll('.kategori').forEach(k=>k.classList.remove('active'));
+    el.classList.add('active');
+    currentFilter = el.dataset.kat;
+    rendered = 0; grid.innerHTML = '';
+    loader.textContent = 'Memuat produk…';
+    renderBatch();
+  });
+</script>
+</body>
+</html>
